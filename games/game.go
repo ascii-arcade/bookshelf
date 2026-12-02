@@ -23,8 +23,8 @@ var TempGames = []*Game{
 		SshPort: 2022,
 	},
 	{
-		Id:   "flip7",
-		Name: "FLIP 7",
+		Id:   "turnseven",
+		Name: "TURN SEVEN",
 		Description: `Fast-paced card game where players flip cards, avoiding matches, 
 		trying to get to a score of 200`,
 		SshHost: "ascii-arcade.games",
