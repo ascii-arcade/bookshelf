@@ -1,4 +1,3 @@
-# Ignore postgres config files
-config/
 .env*
 .vscode/
+keys/

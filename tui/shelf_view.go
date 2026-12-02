@@ -1,10 +1,12 @@
 package tui
 
 import (
+	"slices"
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
-	"charm.land/lipgloss/v2"
+	lipgloss "charm.land/lipgloss/v2"
+	"github.com/ascii-arcade/bookshelf/games"
 )
 
 func (m Model) ShelfView() tea.View {
@@ -68,6 +70,9 @@ func (m Model) headerView(width int) string {
 	rightWidth := width - leftWidth
 
 	left := m.txtStyle.Width(leftWidth).Render("BOOKSHELF\nBrowse the collection")
+	if m.LaunchError != "" {
+		left = m.txtStyle.Width(leftWidth).Render("BOOKSHELF\n" + m.LaunchError)
+	}
 
 	right := m.txtStyle.Width(rightWidth).Align(lipgloss.Right).Render("User#0000\nCONNECTED")
 
@@ -88,9 +93,7 @@ func (m Model) collectionView(width int) string {
 	content := lipgloss.JoinVertical(
 		lipgloss.Top,
 		heading,
-		m.gameShelf(width, []string{
-			"FARKLE", "FLIP 7", "KNUCKLEBONES",
-		}),
+		m.gameShelf(width, slices.DeleteFunc(m.availableGames, func(g *games.Game) bool { return !g.Enabled })),
 	)
 
 	return lipgloss.PlaceHorizontal(
@@ -100,7 +103,7 @@ func (m Model) collectionView(width int) string {
 	)
 }
 
-func (m Model) gameShelf(width int, gameList []string) string {
+func (m Model) gameShelf(width int, gameList []*games.Game) string {
 	const (
 		gamesPerShelf = 4
 		cardWidth     = 18
@@ -114,19 +117,19 @@ func (m Model) gameShelf(width int, gameList []string) string {
 	for start := 0; start < len(gameList); start += gamesPerShelf {
 		end := min(start+gamesPerShelf, len(gameList))
 		rowParts := make([]string, 0, (end-start)*2-1)
-		for index, name := range gameList[start:end] {
+		for index, game := range gameList[start:end] {
 			if index > 0 {
 				rowParts = append(rowParts, strings.Repeat(" ", cardGap))
 			}
 			if m.cursor == start+index {
-				name = "> " + name + " <"
+				game.Name = "> " + game.Name + " <"
 			}
 			rowParts = append(rowParts, m.txtStyle.
 				Border(lipgloss.NormalBorder()).
 				Width(cardWidth).
 				Height(cardHeight).
 				Align(lipgloss.Center, lipgloss.Center).
-				Render(name))
+				Render(game.Name))
 		}
 
 		row := lipgloss.JoinHorizontal(lipgloss.Top, rowParts...)

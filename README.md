@@ -52,3 +52,37 @@ The service stores its SSH host key in `/var/lib/bookshelf/id_ed25519`.
 Keep this directory across upgrades and back up the private key securely to
 avoid changing the server's SSH identity. View logs with
 `sudo journalctl -u bookshelf.service -f`.
+
+## Game SSH relay
+
+Enter on the shelf closes the picker and connects to the selected game's SSH
+server. Failed connections reopen the shelf with the same selection and an
+error. After a successful launch, game exit closes the player's SSH session.
+No database connection or player identity handoff is needed for this prototype.
+
+Bookshelf reads each game's **SSH host public key** from `/var/lib/bookshelf/<game-id>.pub`,
+for example `/var/lib/bookshelf/farkle.pub`. Use the OpenSSH public-key file belonging to
+the game's SSH server. A different key causes the connection to be rejected.
+Files are read on each launch, so replacing a pin does not require a restart.
+
+Bookshelf reuses its **private SSH host key**, `id_ed25519`, to authenticate to
+games. Startup creates it if missing. It lives alongside the game host public
+keys in one directory, defaulting to `/var/lib/bookshelf`:
+
+```text
+/var/lib/bookshelf/
+	id_ed25519
+	id_ed25519.pub
+	farkle.pub
+	flip7.pub
+	knucklebones.pub
+```
+
+Configure each game server to trust Bookshelf's `id_ed25519.pub` for the SSH
+username `bookshelf`. Keep the private key on Bookshelf only with permissions
+`0600`. The files must be readable by the user running Bookshelf. To override
+the shared directory for both startup and the relay, set:
+
+```ini
+BOOKSHELF_SSH_KEY_PATH=/var/lib/bookshelf
+```

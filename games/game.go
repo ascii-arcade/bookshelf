@@ -1,6 +1,6 @@
 package games
 
-import "charm.land/lipgloss/v2"
+import lipgloss "charm.land/lipgloss/v2"
 
 type Game struct {
 	Id          string
@@ -19,7 +19,7 @@ var TempGames = []*Game{
 		Description: `Fast-paced, push-your-luck dice game for two or more players 
 		using six six-sided dice, where players roll to build combinations and race 
 		to reach 10,000 points`,
-		SshHost: "farkle.server.local",
+		SshHost: "ascii-arcade.games",
 		SshPort: 2022,
 	},
 	{
@@ -27,15 +27,16 @@ var TempGames = []*Game{
 		Name: "FLIP 7",
 		Description: `Fast-paced card game where players flip cards, avoiding matches, 
 		trying to get to a score of 200`,
-		SshHost: "flip7.server.local",
+		SshHost: "ascii-arcade.games",
 		SshPort: 2024,
 	},
 	{
 		Id:          "knucklebones",
 		Name:        "KNUCKLEBONES",
 		Description: `A dice game of risk and reward`,
-		SshHost:     "knucklebones.server.local",
+		SshHost:     "ascii-arcade.games",
 		SshPort:     2023,
+		Enabled:     false,
 	},
 }
 

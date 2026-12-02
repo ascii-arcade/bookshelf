@@ -3,7 +3,7 @@ package tui
 
 import (
 	tea "charm.land/bubbletea/v2"
-	"charm.land/lipgloss/v2"
+	lipgloss "charm.land/lipgloss/v2"
 	"github.com/ascii-arcade/bookshelf/games"
 )
 
@@ -16,6 +16,8 @@ type Model struct {
 	activeScreen   screen
 	cursor         int
 	availableGames []*games.Game
+	SelectedGame   *games.Game
+	LaunchError    string
 
 	debug bool
 }
@@ -49,17 +51,20 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		switch msg.String() {
 		case "ctrl+c", "q":
 			return m, tea.Quit
-		case "left":
+		case "left", "h":
 			if m.cursor > 0 {
 				m.cursor--
 			}
-		case "right":
+		case "right", "l":
 			m.cursor++
 			if m.cursor >= len(m.availableGames) {
 				m.cursor = len(m.availableGames) - 1
 			}
 		case "enter":
-
+			if len(m.availableGames) > 0 {
+				m.SelectedGame = m.availableGames[m.cursor]
+				return m, tea.Quit
+			}
 		}
 	}
 	return m, nil

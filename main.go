@@ -1,21 +1,20 @@
 package main
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"log/slog"
 	"net"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"time"
 
-	tea "charm.land/bubbletea/v2"
 	"charm.land/ssh"
 	"charm.land/wish/v2"
 	"charm.land/wish/v2/activeterm"
-	"charm.land/wish/v2/bubbletea"
 	"charm.land/wish/v2/logging"
-	"github.com/ascii-arcade/bookshelf/tui"
 )
 
 const (
@@ -37,10 +36,11 @@ func main() {
 	// 	os.Exit(1)
 	// }
 
-	slog.Debug("database connected")
+	// slog.Debug("database connected")
 
 	s, err := wish.NewServer(
 		wish.WithAddress(net.JoinHostPort(os.Getenv("BOOKSHELF_HOST"), os.Getenv("BOOKSHELF_PORT"))),
+		wish.WithHostKeyPath(filepath.Join(cmp.Or(os.Getenv("BOOKSHELF_SSH_KEY_PATH"), "/var/lib/bookshelf"), "id_ed25519")),
 		wish.WithPublicKeyAuth(func(ctx ssh.Context, key ssh.PublicKey) bool {
 			// if key.Type() != "ssh-rsa" {
 			// 	return false
@@ -62,7 +62,9 @@ func main() {
 			return true
 		}),
 		wish.WithMiddleware(
-			bubbletea.Middleware(teaHandler),
+			func(_ ssh.Handler) ssh.Handler {
+				return ServeSession
+			},
 			activeterm.Middleware(),
 			logging.Middleware(),
 		),
@@ -91,11 +93,4 @@ func main() {
 	if err := s.Shutdown(ctx); err != nil {
 		slog.Error("could not stop server", "error", err)
 	}
-}
-
-func teaHandler(s ssh.Session) (tea.Model, []tea.ProgramOption) {
-	pty, _, _ := s.Pty()
-	m := tui.New(pty.Term, pty.Window.Width, pty.Window.Height, os.Getenv("DEBUG") == "true")
-
-	return m, []tea.ProgramOption{}
 }
