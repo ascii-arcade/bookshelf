@@ -1,7 +1,6 @@
 package tui
 
 import (
-	"slices"
 	"strings"
 
 	tea "charm.land/bubbletea/v2"
@@ -93,7 +92,7 @@ func (m Model) collectionView(width int) string {
 	content := lipgloss.JoinVertical(
 		lipgloss.Top,
 		heading,
-		m.gameShelf(width, slices.DeleteFunc(m.availableGames, func(g *games.Game) bool { return !g.Enabled })),
+		m.gameShelf(width, m.availableGames),
 	)
 
 	return lipgloss.PlaceHorizontal(
@@ -121,15 +120,16 @@ func (m Model) gameShelf(width int, gameList []*games.Game) string {
 			if index > 0 {
 				rowParts = append(rowParts, strings.Repeat(" ", cardGap))
 			}
+			name := game.Name
 			if m.cursor == start+index {
-				game.Name = "> " + game.Name + " <"
+				name = "> " + name + " <"
 			}
 			rowParts = append(rowParts, m.txtStyle.
 				Border(lipgloss.NormalBorder()).
 				Width(cardWidth).
 				Height(cardHeight).
 				Align(lipgloss.Center, lipgloss.Center).
-				Render(game.Name))
+				Render(name))
 		}
 
 		row := lipgloss.JoinHorizontal(lipgloss.Top, rowParts...)
@@ -156,7 +156,10 @@ func (m Model) gameInfo(width int) string {
 		frame = frame.Border(lipgloss.ASCIIBorder()).BorderForeground(lipgloss.Red)
 	}
 
-	content := m.availableGames[m.cursor].Render(frame)
+	content := frame.Render("No games available")
+	if len(m.availableGames) > 0 {
+		content = m.availableGames[m.cursor].Render(frame)
+	}
 
 	return lipgloss.PlaceHorizontal(width, lipgloss.Center, content)
 }

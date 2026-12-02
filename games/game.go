@@ -14,8 +14,9 @@ type Game struct {
 
 var TempGames = []*Game{
 	{
-		Id:   "farkle",
-		Name: "FARKLE",
+		Id:      "farkle",
+		Enabled: true,
+		Name:    "FARKLE",
 		Description: `Fast-paced, push-your-luck dice game for two or more players 
 		using six six-sided dice, where players roll to build combinations and race 
 		to reach 10,000 points`,
@@ -23,8 +24,9 @@ var TempGames = []*Game{
 		SshPort: 2022,
 	},
 	{
-		Id:   "turnseven",
-		Name: "TURN SEVEN",
+		Id:      "turnseven",
+		Enabled: true,
+		Name:    "TURN SEVEN",
 		Description: `Fast-paced card game where players flip cards, avoiding matches, 
 		trying to get to a score of 200`,
 		SshHost: "ascii-arcade.games",

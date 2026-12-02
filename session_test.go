@@ -105,7 +105,7 @@ func testPickerHandoff(t *testing.T, mode string) {
 	host, port, _ := net.SplitHostPort(backend)
 	portNumber, _ := strconv.Atoi(port)
 	original := games.TempGames
-	games.TempGames = []*games.Game{{Id: "test", Name: "TEST GAME", SshHost: host, SshPort: int32(portNumber)}}
+	games.TempGames = []*games.Game{{Id: "test", Name: "TEST GAME", Enabled: true, SshHost: host, SshPort: int32(portNumber)}}
 	t.Cleanup(func() { games.TempGames = original })
 
 	frontend := startTestServer(t, signer, main.ServeSession)

@@ -5,6 +5,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 	lipgloss "charm.land/lipgloss/v2"
 	"github.com/ascii-arcade/bookshelf/games"
+	"slices"
 )
 
 type Model struct {
@@ -24,14 +25,16 @@ type Model struct {
 
 func New(term string, width, height int, debug bool) Model {
 	return Model{
-		term:           term,
-		txtStyle:       lipgloss.NewStyle().Foreground(lipgloss.Color("10")),
-		width:          width,
-		height:         height,
-		activeScreen:   screenShelf,
-		cursor:         0,
-		availableGames: games.TempGames,
-		debug:          debug,
+		term:         term,
+		txtStyle:     lipgloss.NewStyle().Foreground(lipgloss.Color("10")),
+		width:        width,
+		height:       height,
+		activeScreen: screenShelf,
+		cursor:       0,
+		availableGames: slices.DeleteFunc(slices.Clone(games.TempGames), func(game *games.Game) bool {
+			return game == nil || !game.Enabled
+		}),
+		debug: debug,
 	}
 }
 
@@ -56,9 +59,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				m.cursor--
 			}
 		case "right", "l":
-			m.cursor++
-			if m.cursor >= len(m.availableGames) {
-				m.cursor = len(m.availableGames) - 1
+			if m.cursor+1 < len(m.availableGames) {
+				m.cursor++
 			}
 		case "enter":
 			if len(m.availableGames) > 0 {

@@ -69,7 +69,12 @@ func ServeSession(player ssh.Session) {
 		stopResize()
 		<-resizeDone
 
-		if runErr != nil || player.Context().Err() != nil {
+		if player.Context().Err() != nil {
+			return
+		}
+		if runErr != nil {
+			slog.Error("terminal program failed", "error", runErr, "term", pty.Term, "width", pty.Window.Width, "height", pty.Window.Height)
+			wish.Fatalln(player, "Could not start the terminal interface. Check server logs.")
 			return
 		}
 
