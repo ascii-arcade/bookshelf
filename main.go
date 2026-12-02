@@ -95,7 +95,7 @@ func main() {
 
 func teaHandler(s ssh.Session) (tea.Model, []tea.ProgramOption) {
 	pty, _, _ := s.Pty()
-	m := tui.New(pty.Term, pty.Window.Width, pty.Window.Height, true)
+	m := tui.New(pty.Term, pty.Window.Width, pty.Window.Height, os.Getenv("DEBUG") == "true")
 
 	return m, []tea.ProgramOption{}
 }
