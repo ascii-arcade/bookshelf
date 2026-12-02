@@ -1,0 +1,25 @@
+[Unit]
+Description=Bookshelf SSH service
+After=network.target
+
+[Service]
+Type=simple
+User=bookshelf
+Group=bookshelf
+StateDirectory=bookshelf
+StateDirectoryMode=0700
+WorkingDirectory=/var/lib/bookshelf
+EnvironmentFile=/etc/bookshelf/configs.env
+ExecStart=/usr/local/bin/bookshelf
+KillSignal=SIGINT
+TimeoutStopSec=10s
+Restart=always
+RestartSec=5s
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+
+[Install]
+WantedBy=multi-user.target
