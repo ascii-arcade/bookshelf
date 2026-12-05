@@ -3,7 +3,7 @@ package tui
 type screen int
 
 const (
-	screenShelf screen = iota
+	screenCollection screen = iota
 	screenProfile
 	screenFriends
 )

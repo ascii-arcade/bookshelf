@@ -12,9 +12,10 @@ import (
 	"time"
 
 	"charm.land/ssh"
-	"charm.land/wish/v2"
+	wish "charm.land/wish/v2"
 	"charm.land/wish/v2/activeterm"
 	"charm.land/wish/v2/logging"
+	"github.com/ascii-arcade/bookshelf/database"
 )
 
 const (
@@ -26,39 +27,32 @@ func main() {
 	slog.SetDefault(slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{Level: slog.LevelDebug})))
 
 	ctx := context.Background()
-	// db, err := database.Get(ctx)
-	// if err != nil {
-	// 	panic(err)
-	// }
+	db, err := database.Get(ctx)
+	if err != nil {
+		panic(err)
+	}
 
-	// if !db.Ping() {
-	// 	slog.Error("database ping failed")
-	// 	os.Exit(1)
-	// }
+	if !db.Ping() {
+		slog.Error("database ping failed")
+		os.Exit(1)
+	}
 
-	// slog.Debug("database connected")
+	slog.Debug("database connected")
 
 	s, err := wish.NewServer(
 		wish.WithAddress(net.JoinHostPort(os.Getenv("BOOKSHELF_HOST"), os.Getenv("BOOKSHELF_PORT"))),
 		wish.WithHostKeyPath(filepath.Join(cmp.Or(os.Getenv("BOOKSHELF_SSH_KEY_PATH"), "/var/lib/bookshelf"), "id_ed25519")),
 		wish.WithPublicKeyAuth(func(ctx ssh.Context, key ssh.PublicKey) bool {
-			// if key.Type() != "ssh-rsa" {
-			// 	return false
-			// }
-
-			// db, err := database.Get(ctx)
-			// if err != nil {
-			// 	return false
-			// }
-
-			// active, revoked, err := db.ValidKey(ctx, key)
-			// if err != nil {
-			// 	return false
-			// }
-			// if !active || revoked {
-			// 	return false
-			// }
-
+			if key.Type() != "ssh-rsa" {
+				return false
+			}
+			active, revoked, err := db.ValidKey(ctx, key)
+			if err != nil {
+				return false
+			}
+			if revoked && !active {
+				return false
+			}
 			return true
 		}),
 		wish.WithMiddleware(

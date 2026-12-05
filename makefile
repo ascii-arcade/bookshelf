@@ -1,4 +1,4 @@
-MIGRATIONS_DIR := ./migrations
+MIGRATIONS_DIR := ./database/internal/migrations
 GOOSE ?= goose
 
 .PHONY: migrate-up migrate-status migrate-down migrate-create
